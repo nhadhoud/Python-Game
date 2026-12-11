@@ -3,6 +3,7 @@ import sys
 import os
 import mysql.connector
 import random
+from collections import deque
 
 pygame.init()
 
@@ -102,62 +103,46 @@ class Character(object):
 
 
 
-def CreateGrid(settings,obstacles,Char_starting_position,CharSize,num_of_obstacles):
+def CreateGrid(settings,obstacles,Char_starting_position,CharSize):
     ScreenWidth=settings[1]
     ScreenHeight=settings[2]
-
-
-    #define grid as a 2D array with each section being character's size
+    GridWidth=ScreenWidth//CharSize
+    GridHeight=ScreenHeight//CharSize
     Grid=[]
-    GridRow=[]
 
-    GridSize = CharSize
-    GridWidth = ScreenWidth // GridSize
-    GridHeight = ScreenHeight // GridSize
-    ObstacleCollision=False
-
-    for i in range(GridHeight):
+    for row in range(GridHeight):
         GridRow=[]
-        for j in range(GridWidth):
-            ObstacleCollision=False
-            RectX=ScreenWidth//GridSize*j
-            RectY=ScreenHeight//GridSize*i
-            for n in range(num_of_obstacles):
-                if obstacles[n].CollisionDetection(RectX,RectY,CharSize)==True:
-                    ObstacleCollision=True
-                else:
-                    ObstacleCollision=False
-            if ObstacleCollision==True:
-                GridRow.append(1)
-                ObstacleCollision=False
-            else:
-                GridRow.append(0)
+        for col in range(GridWidth):
+            x=col*CharSize
+            y=row*CharSize
+            blocked=y==0 or y>=ScreenHeight-CharSize or any(
+                x < item.obstacleX+item.obstacleSize and x+CharSize > item.obstacleX
+                and y < item.obstacleY+item.obstacleSize and y+CharSize > item.obstacleY
+                for item in obstacles
+            )
+            GridRow.append(int(blocked))
         Grid.append(GridRow)
-    
-    #calculate starting position on grid
-    start=(Char_starting_position[0]//GridWidth,Char_starting_position[1]//GridHeight)
-    if bfs(Grid,start,ScreenWidth-CharSize)==True:
-        return True
+
+    start=(Char_starting_position[1]//CharSize,Char_starting_position[0]//CharSize)
+    return bfs(Grid,start,GridWidth-1)
 
 
 def bfs(grid,start,end):
-    visited=[]
-    current=start
-    while current[0] != end:
-        if grid[current[0]][current[1]]==1:
-            if len(visited)>0:
-                visited.pop()
-            else:
-                return False
-            current=visited[len(visited)-1]
-        else:
-            visited.append(current)
-            neighbours=get_neighbours(grid,current[0],current[1])  
-            for i in range(len(neighbours)):
-                current=neighbours[i]
+    row,col=start
+    if not grid or not (0<=row<len(grid) and 0<=col<len(grid[0])) or grid[row][col]:
+        return False
 
-    
-    return True
+    queue=deque([start])
+    visited={start}
+    while queue:
+        row,col=queue.popleft()
+        if col==end:
+            return True
+        for neighbour in get_neighbours(grid,row,col):
+            if neighbour not in visited:
+                visited.add(neighbour)
+                queue.append(neighbour)
+    return False
 
 
 def get_neighbours(grid, row, col):
@@ -675,7 +660,6 @@ def game(settings,font1):
     change_direction = False
     score=0 
     level=0
-    Pathfound=False
     game_over=False
     obstacles=[]
     MaxObstSize=180
@@ -797,26 +781,21 @@ def game(settings,font1):
         screen.blit(Scoretext_surface,(20,0,400,100))
 
 
-        #obstacle initilisation
-        if obstacles_loaded == False:
-            obstacles=ObstacleInitilisation(num_of_obstacles,MinObstSize,MaxObstSize,Char_starting_position,buffer)
+        if not obstacles_loaded:
+            for _ in range(20):
+                obstacles=ObstacleInitilisation(num_of_obstacles,MinObstSize,MaxObstSize,Char_starting_position,buffer)
+                if CreateGrid(settings,obstacles,Char_starting_position,Char.CharSize):
+                    break
+            else:
+                obstacles=[]
             obstacles_loaded=True
-            Pathfound=False
-        for i in range(num_of_obstacles):
-            obstacles[i].LoadObstacle(ObstColour)
-            
 
-
-        if Pathfound==False:
-            while CreateGrid(settings,obstacles,Char_starting_position,Char.CharSize,num_of_obstacles)==False:
-                ObstacleInitilisation(num_of_obstacles,MinObstSize,MaxObstSize,Char_starting_position,buffer) 
-            Pathfound=True                   
-        
-
+        for item in obstacles:
+            item.LoadObstacle(ObstColour)
 
         #collision detection
-        for i in range(num_of_obstacles):
-            if obstacles[i].CollisionDetection(Char.CharX,Char.CharY,Char.CharSize)==True:
+        for item in obstacles:
+            if item.CollisionDetection(Char.CharX,Char.CharY,Char.CharSize)==True:
                 UpdateLeaderBoard(PlayerName,score)
                 ReturnToMenu(Char.CharX,Char.CharY,Char.CharSize)
                 
