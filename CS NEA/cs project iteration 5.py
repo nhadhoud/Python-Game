@@ -499,7 +499,7 @@ def LeaderBoard(settings):
     
     
     PlayerLeaderboard=(ReadLeaderBoard(PlayerName))
-    PlayerHighScore=str(PlayerLeaderboard[2])
+    PlayerHighScore=str(PlayerLeaderboard[0]) if PlayerLeaderboard else "No score yet"
     TopPlayers=TopScores()
 
 
@@ -570,27 +570,17 @@ def UpdateLeaderBoard(PlayerName,score):
     """)
 
 
-    sql = "SELECT * FROM Player WHERE PlayerName = %s"
+    sql = "SELECT PlayerHighScore FROM Player WHERE PlayerName = %s"
     val = (PlayerName,)
     mycursor.execute(sql, val)
     result = mycursor.fetchone()
 
-    mycursor.execute("SELECT * FROM Player WHERE PlayerName=%s", (PlayerName,))
-    result = mycursor.fetchone()
-
-    
-
-    if result:    
-        if result[2]==0:
-            mycursor.execute("UPDATE Player SET PlayerHighScore=%s WHERE PlayerName=%s", (score, PlayerName))
+    if result:
+        if score > result[0]:
+            sql = "UPDATE Player SET PlayerHighScore = %s WHERE PlayerName = %s"
+            val = (score,PlayerName)
+            mycursor.execute(sql, val)
             mydb.commit()
-        else:
-            if score > result[2]:
-                # compare highscore with new score
-                sql = "UPDATE Player SET PlayerHighScore = %s WHERE PlayerName = %s"
-                val = (score,PlayerName)
-                mycursor.execute(sql, val)
-                mydb.commit()
     else:
         #add this player to the table
         sql = "INSERT INTO Player (PlayerName, PlayerHighScore) VALUES (%s, %s)"
@@ -620,7 +610,7 @@ def ReadLeaderBoard(PlayerName):
     """)
 
 
-    sql = "SELECT * FROM Player WHERE PlayerName = %s"
+    sql = "SELECT PlayerHighScore FROM Player WHERE PlayerName = %s"
     val = (PlayerName,)
     mycursor.execute(sql, val)
     return(mycursor.fetchone())
