@@ -12,7 +12,28 @@ cd "CS NEA"
 python "cs project iteration 5.py"
 ```
 
-Keep the supplied `Settings.txt` and PNG files beside the script. The leaderboard uses a local MySQL server with settings in the script; the included `.db` file isn't used by the leaderboard. A database server isn't needed to open the menu or start a level.
+Keep the supplied `Settings.txt` and PNG files beside the script. The leaderboard is optional. Without database settings, you can play normally but scores won't be saved. The included `.db` file isn't used.
+
+## Optional leaderboard setup
+
+With MySQL or MariaDB running locally, run this SQL as a database administrator. Replace the example password before running it:
+
+```sql
+CREATE DATABASE IF NOT EXISTS mydatabase;
+CREATE USER 'python_game'@'127.0.0.1' IDENTIFIED BY 'replace-with-a-local-password';
+GRANT CREATE, SELECT, INSERT, UPDATE ON mydatabase.* TO 'python_game'@'127.0.0.1';
+```
+
+Set these in the same terminal you use to launch the game (PowerShell):
+
+```powershell
+$env:PYTHON_GAME_DB_USER = 'python_game'
+$env:PYTHON_GAME_DB_PASSWORD = 'replace-with-a-local-password'
+```
+
+In Bash, use `export PYTHON_GAME_DB_USER=python_game` and `export PYTHON_GAME_DB_PASSWORD='replace-with-a-local-password'`.
+
+The defaults are `127.0.0.1` and `mydatabase`. To point to a different host or existing database, set `PYTHON_GAME_DB_HOST` or `PYTHON_GAME_DB_NAME` before launching. Keep pointing at your existing database to retain saved scores. The game creates the `Player` table if needed and does not replace it. The setup was verified with MariaDB 11.8; Oracle MySQL was not tested.
 
 ## Controls
 
@@ -24,4 +45,4 @@ Keep the supplied `Settings.txt` and PNG files beside the script. The leaderboar
 
 - **Missing module:** install the dependencies using the same Python interpreter that launches the game.
 - **Missing image or settings file:** launch from `CS NEA` with the supplied files.
-- **Leaderboard connection error:** check the local MySQL server and the connection settings in the script. Don't commit local credentials.
+- **Leaderboard connection error:** check that the server is running and the database and account match the environment variables. Don't commit local credentials.
