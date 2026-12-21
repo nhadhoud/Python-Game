@@ -498,9 +498,13 @@ def LeaderBoard(settings):
 
     
     
-    PlayerLeaderboard=(ReadLeaderBoard(PlayerName))
-    PlayerHighScore=str(PlayerLeaderboard[0]) if PlayerLeaderboard else "No score yet"
-    TopPlayers=TopScores()
+    if os.getenv("PYTHON_GAME_DB_USER"):
+        PlayerLeaderboard=(ReadLeaderBoard(PlayerName))
+        PlayerHighScore=str(PlayerLeaderboard[0]) if PlayerLeaderboard else "No score yet"
+        TopPlayers=TopScores()
+    else:
+        PlayerHighScore="Leaderboard not configured"
+        TopPlayers=[]
 
 
 
@@ -548,20 +552,23 @@ def LeaderBoard(settings):
 def AddFriend():
     x=0
 
-def UpdateLeaderBoard(PlayerName,score):
-
-    mydb = mysql.connector.connect(
-        host="127.0.0.1",
-        user="root",
-        password="nour2005",
-        database="mydatabase"
+def LeaderBoardConnection():
+    return mysql.connector.connect(
+        host=os.getenv("PYTHON_GAME_DB_HOST","127.0.0.1"),
+        user=os.environ["PYTHON_GAME_DB_USER"],
+        password=os.getenv("PYTHON_GAME_DB_PASSWORD",""),
+        database=os.getenv("PYTHON_GAME_DB_NAME","mydatabase")
     )
+
+
+def UpdateLeaderBoard(PlayerName,score):
+    if not os.getenv("PYTHON_GAME_DB_USER"):
+        return
+
+    mydb = LeaderBoardConnection()
     score=int(score)
 
     mycursor = mydb.cursor()
-    mycursor.execute("CREATE DATABASE IF NOT EXISTS mydatabase")
-
-
     mycursor.execute("""
         CREATE TABLE IF NOT EXISTS Player (
             PlayerName VARCHAR(255) PRIMARY KEY,
@@ -590,18 +597,10 @@ def UpdateLeaderBoard(PlayerName,score):
     
 
 def ReadLeaderBoard(PlayerName):
-    mydb = mysql.connector.connect(
-        host="127.0.0.1",
-        user="root",
-        password="nour2005",
-        database="mydatabase"
-    )
+    mydb = LeaderBoardConnection()
 
 
     mycursor = mydb.cursor()
-    mycursor.execute("CREATE DATABASE IF NOT EXISTS mydatabase")
-
-
     mycursor.execute("""
         CREATE TABLE IF NOT EXISTS Player (
             PlayerName VARCHAR(255) PRIMARY KEY,
@@ -617,12 +616,7 @@ def ReadLeaderBoard(PlayerName):
 
 
 def TopScores():
-    mydb = mysql.connector.connect(
-        host="127.0.0.1",
-        user="root",
-        password="nour2005",
-        database="mydatabase"
-    )
+    mydb = LeaderBoardConnection()
 
     mycursor = mydb.cursor()
     mycursor.execute("SELECT PlayerName, PlayerHighScore FROM Player ORDER BY PlayerHighScore DESC LIMIT 10")
