@@ -45,4 +45,4 @@ The defaults are `127.0.0.1` and `mydatabase`. To point to a different host or e
 
 - **Missing module:** install the dependencies using the same Python interpreter that launches the game.
 - **Missing image or settings file:** launch from `CS NEA` with the supplied files.
-- **Leaderboard connection error:** check that the server is running and the database and account match the environment variables. Don't commit local credentials.
+- **Leaderboard unavailable:** if the database is configured but offline, the game still runs and scores cannot be saved. Check that the server is running and that the database and account match the environment variables. Don't commit local credentials.
