@@ -499,9 +499,13 @@ def LeaderBoard(settings):
     
     
     if os.getenv("PYTHON_GAME_DB_USER"):
-        PlayerLeaderboard=(ReadLeaderBoard(PlayerName))
-        PlayerHighScore=str(PlayerLeaderboard[0]) if PlayerLeaderboard else "No score yet"
-        TopPlayers=TopScores()
+        try:
+            PlayerLeaderboard=(ReadLeaderBoard(PlayerName))
+            PlayerHighScore=str(PlayerLeaderboard[0]) if PlayerLeaderboard else "No score yet"
+            TopPlayers=TopScores()
+        except mysql.connector.Error:
+            PlayerHighScore="Leaderboard unavailable"
+            TopPlayers=[]
     else:
         PlayerHighScore="Leaderboard not configured"
         TopPlayers=[]
@@ -557,7 +561,8 @@ def LeaderBoardConnection():
         host=os.getenv("PYTHON_GAME_DB_HOST","127.0.0.1"),
         user=os.environ["PYTHON_GAME_DB_USER"],
         password=os.getenv("PYTHON_GAME_DB_PASSWORD",""),
-        database=os.getenv("PYTHON_GAME_DB_NAME","mydatabase")
+        database=os.getenv("PYTHON_GAME_DB_NAME","mydatabase"),
+        connection_timeout=3
     )
 
 
@@ -780,7 +785,10 @@ def game(settings,font1):
         #collision detection
         for item in obstacles:
             if item.CollisionDetection(Char.CharX,Char.CharY,Char.CharSize)==True:
-                UpdateLeaderBoard(PlayerName,score)
+                try:
+                    UpdateLeaderBoard(PlayerName,score)
+                except mysql.connector.Error:
+                    print("Leaderboard unavailable; score not saved.")
                 ReturnToMenu(Char.CharX,Char.CharY,Char.CharSize)
                 
 
