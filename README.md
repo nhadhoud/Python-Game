@@ -22,7 +22,7 @@ The game keeps settings in memory and saves changes to `settings.json` outside t
 - macOS: `~/Library/Application Support/Python-Game/settings.json`
 - Linux: `$XDG_CONFIG_HOME/Python-Game/settings.json`, or `~/.config/Python-Game/settings.json` if unset.
 
-On first launch, the game imports an existing `CS NEA/Settings.txt` without changing it. Keep that file beside the script until you have launched the updated game. After that, the JSON file is used. To reset to defaults, close the game and move both settings files aside before relaunching.
+If no JSON file exists, the game starts with defaults. The old `Settings.txt` is ignored and left untouched. To reset to defaults, close the game and move `settings.json` aside before relaunching.
 
 ## Optional leaderboard setup
 

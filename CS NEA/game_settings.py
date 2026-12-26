@@ -55,17 +55,6 @@ def loadSettings():
         return list(DEFAULTS.values())
 
     settings = list(DEFAULTS.values())
-    try:
-        lines = Path(__file__).with_name("Settings.txt").read_text().splitlines()
-        if len(lines) < 6:
-            raise ValueError
-        legacy = [lines[0], *map(int, lines[1:6]), lines[6] if len(lines) > 6 else ""]
-        settings = settingsValues(dict(zip(DEFAULTS, legacy)))
-    except FileNotFoundError:
-        pass
-    except (OSError, ValueError):
-        print("Could not read legacy settings; using defaults.")
-
     saveSettings(settings)
     return settings
 
