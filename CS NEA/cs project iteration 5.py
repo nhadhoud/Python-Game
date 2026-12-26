@@ -4,25 +4,11 @@ import os
 import mysql.connector
 import random
 from collections import deque
+from game_settings import loadSettings, saveSettings
 
 pygame.init()
 
-#create Settings file if not found
-if (os.path.isfile("Settings.txt"))==False:
-    f=open("Settings.txt","w")
-    DefaultSettings=["normal",800,600,0,255,0]
-    f.write(str(DefaultSettings[0])+"\n")
-    for i in range(len(DefaultSettings)-1):
-        f.write(str(DefaultSettings[i+1])+"\n")
-
-    
-
-
-f=open("Settings.txt","r")
-line=str(f.read())
-settings=line.split("\n")
-for i in range(5):
-    settings[i+1]=int(settings[i+1])
+settings=loadSettings()
 
 #settings definitions
 Difficulty=settings[0]
@@ -199,10 +185,6 @@ def MenuScreen(settings):
                 if leaderboardbutton.InputTest(pygame.mouse.get_pos())==True:
                     LeaderBoard(settings)
                 if quitbutton.InputTest(pygame.mouse.get_pos())==True:
-                    f=open("Settings.txt","w")
-                    f.write(str(settings[0])+"\n")
-                    for i in range(len(settings)-1):
-                        f.write(str(settings[i+1])+"\n")
                     pygame.quit()
                     sys.exit()
                 
@@ -252,24 +234,24 @@ def Settings(settings):
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                f=open("Settings.txt","w")
-                f.write(str(settings[0])+"\n")
-                for i in range(len(settings)-1):
-                    f.write(str(settings[i+1])+"\n")
                 pygame.quit()
                 sys.exit()
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if difficultybutton.InputTest(pygame.mouse.get_pos())== True:
-                    settings[0]=DifficultySelection()
+                    Difficulty=DifficultySelection()
+                    if settings[0]!=Difficulty:
+                        settings[0]=Difficulty
+                        saveSettings(settings)
                 if resolutionbutton.InputTest(pygame.mouse.get_pos())== True:
                     Resolution=ResolutionSelection(resolutions,screen,font1)
-                    settings[1]=Resolution[0]
-                    settings[2]=Resolution[1]
+                    if settings[1:3]!=list(Resolution):
+                        settings[1:3]=Resolution
+                        saveSettings(settings)
                 if colourbutton.InputTest(pygame.mouse.get_pos())== True:
                     CharColour=ColourSelection()
-                    settings[3]=CharColour[0]
-                    settings[4]=CharColour[1]
-                    settings[5]=CharColour[2]
+                    if settings[3:6]!=list(CharColour):
+                        settings[3:6]=CharColour
+                        saveSettings(settings)
                 if exitsettingsbutton.InputTest(pygame.mouse.get_pos())== True:
                     MenuScreen(settings)
 
@@ -315,10 +297,6 @@ def ColourSelection():
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                f=open("Settings.txt","w")
-                f.write(str(settings[0])+"\n")
-                for i in range(len(settings)-1):
-                    f.write(str(settings[i+1])+"\n")
                 pygame.quit()
                 sys.exit()
             if event.type == pygame.MOUSEBUTTONDOWN:
@@ -376,10 +354,6 @@ def DifficultySelection():
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                f=open("Settings.txt","w")
-                f.write(str(settings[0])+"\n")
-                for i in range(len(settings)-1):
-                    f.write(str(settings[i+1])+"\n")
                 pygame.quit()
                 sys.exit()
             if event.type == pygame.MOUSEBUTTONDOWN:
@@ -445,10 +419,6 @@ def ResolutionSelection(resolutions,screen,font1):
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                f=open("Settings.txt","w")
-                f.write(str(settings[0])+"\n")
-                for i in range(len(settings)-1):
-                    f.write(str(settings[i+1])+"\n")
                 pygame.quit()
                 sys.exit()
             if event.type == pygame.MOUSEBUTTONDOWN:
@@ -516,10 +486,6 @@ def LeaderBoard(settings):
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                f=open("Settings.txt","w")
-                f.write(str(settings[0])+"\n")
-                for i in range(len(settings)-1):
-                    f.write(str(settings[i+1])+"\n")
                 pygame.quit()
                 sys.exit()
             if event.type == pygame.MOUSEBUTTONDOWN:
@@ -671,10 +637,6 @@ def game(settings,font1):
         for event in pygame.event.get():
 
             if event.type == pygame.QUIT:
-                f=open("Settings.txt","w")
-                f.write(str(settings[0])+"\n")
-                for i in range(len(settings)-1):
-                    f.write(str(settings[i+1])+"\n")
                 sys.exit()
                 pygame.quit()
                 
@@ -825,10 +787,6 @@ def PauseMenu(settings):
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                f=open("Settings.txt","w")
-                f.write(str(settings[0])+"\n")
-                for i in range(len(settings)-1):
-                    f.write(str(settings[i+1])+"\n")
                 pygame.quit()
                 sys.exit()
             if event.type == pygame.MOUSEBUTTONDOWN:
@@ -881,15 +839,13 @@ def PlayerNameSelection(settings,font1):
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                f=open("Settings.txt","w")
-                f.write(str(settings[0])+"\n")
-                for i in range(len(settings)-1):
-                    f.write(str(settings[i+1])+"\n")
                 pygame.quit()
                 sys.exit()
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if confirmbutton.InputTest(pygame.mouse.get_pos())==True:
-                    settings[6]=PlayerName
+                    if settings[6]!=PlayerName:
+                        settings[6]=PlayerName
+                        saveSettings(settings)
                     return(PlayerName)
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_BACKSPACE:
