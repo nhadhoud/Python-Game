@@ -12,7 +12,17 @@ cd "CS NEA"
 python "cs project iteration 5.py"
 ```
 
-Keep the PNG files beside the script. A fresh checkout starts at 800×600 on Normal difficulty. Click **Play** to enter your name, then click **Confirm**. To keep customised settings when updating an older checkout, back up `CS NEA/Settings.txt` before pulling and restore it after. The leaderboard is optional. Without database settings, you can play normally but scores won't be saved. The included `.db` file isn't used.
+Keep the PNG files beside the script. A fresh checkout starts at 800×600 on Normal difficulty. Click **Play** to enter your name, then click **Confirm**. The leaderboard is optional. Without database settings, you can play normally but scores won't be saved. The included `.db` file isn't used.
+
+## Settings
+
+The game keeps settings in memory and saves changes to `settings.json` outside the repository:
+
+- Windows: `%LOCALAPPDATA%\Python-Game\settings.json`
+- macOS: `~/Library/Application Support/Python-Game/settings.json`
+- Linux: `$XDG_CONFIG_HOME/Python-Game/settings.json`, or `~/.config/Python-Game/settings.json` if unset.
+
+If no JSON file exists, the game starts with defaults. The old `Settings.txt` is ignored and left untouched. To reset to defaults, close the game and move `settings.json` aside before relaunching.
 
 ## Optional leaderboard setup
 
