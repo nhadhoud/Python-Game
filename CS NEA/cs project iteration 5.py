@@ -64,9 +64,9 @@ class obstacle(object):
 
           
     def CollisionDetection(self,CharX,CharY,CharSize):
-        if (CharX < self.obstacleX and CharX + CharSize > self.obstacleX) or (CharX > self.obstacleX and CharX < self.obstacleX + self.obstacleSize):
-            if (CharY < self.obstacleY and CharY + CharSize > self.obstacleY) or (CharY > self.obstacleY and CharY < self.obstacleY + self.obstacleSize):
-                return True
+        if (CharX < self.obstacleX + self.obstacleSize and CharX + CharSize > self.obstacleX and
+                CharY < self.obstacleY + self.obstacleSize and CharY + CharSize > self.obstacleY):
+            return True
 
         if CharY >= ScreenHeight - CharSize or CharY <= 0:
             return True
